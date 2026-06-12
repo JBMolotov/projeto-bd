@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar Escuderia{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="mb-0"><i class="bi bi-building-add"></i> Cadastrar Nova Escuderia</h4>
+        <small class="text-muted">
+          O usuário será criado automaticamente via trigger
+          <code>tr_constructor_user_sync</code>
+        </small>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">constructor_ref <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="constructor_ref"
+                   placeholder="ex: redbull" required>
+            <div class="form-text text-muted">
+              Identificador único. Login gerado: &lt;ref&gt;_c | Senha: &lt;ref&gt;
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nome da Escuderia <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name"
+                   placeholder="ex: Red Bull Racing" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">País</label>
+            <select class="form-select" name="country_id">
+              <option value="">— Selecione —</option>
+              {% for p in paises %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">URL Wikipedia</label>
+            <input type="url" class="form-control" name="wikipedia_url"
+                   placeholder="https://en.wikipedia.org/wiki/...">
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-f1">
+              <i class="bi bi-check-circle"></i> Cadastrar
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

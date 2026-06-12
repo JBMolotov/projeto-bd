@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col">
+    <h2 class="section-title">
+      <i class="bi bi-speedometer2"></i> Dashboard —
+      {% if session.tipo == 'Admin' %}
+        <span class="badge" style="background:#e10600">Administrador</span>
+      {% elif session.tipo == 'Escuderia' %}
+        <span class="badge" style="background:#0066cc">{{ session.display_name }}</span>
+      {% else %}
+        <span class="badge" style="background:#00aa44">{{ session.display_name }}</span>
+      {% endif %}
+    </h2>
+  </div>
+</div>
+
+{# ======================================================= ADMIN ======================================================= #}
+{% if session.tipo == 'Admin' %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:2rem;font-weight:900;color:#e10600">{{ total_pilotos }}</div>
+      <div class="text-muted">Pilotos Cadastrados</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:2rem;font-weight:900;color:#0066cc">{{ total_escuderias }}</div>
+      <div class="text-muted">Escuderias Cadastradas</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:2rem;font-weight:900;color:#00aa44">{{ total_temporadas }}</div>
+      <div class="text-muted">Temporadas Cadastradas</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <strong>Corridas — Temporada {{ ano_recente }}</strong>
+        <span class="text-muted ms-2 small">(via visão vw_corridas_temporada_recente)</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover mb-0">
+            <thead><tr>
+              <th>Corrida</th><th>Circuito</th><th>Data</th><th>Horário</th><th>Voltas</th>
+            </tr></thead>
+            <tbody>
+            {% for r in corridas %}
+              <tr>
+                <td>{{ r.corrida }}</td>
+                <td>{{ r.circuito }}</td>
+                <td>{{ r.data }}</td>
+                <td>{{ r.horario or '—' }}</td>
+                <td>{{ r.voltas or '—' }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-muted text-center">Sem dados</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Escuderias — Pontos em {{ ano_recente }}</strong></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover mb-0">
+            <thead><tr><th>Escuderia</th><th>Pontos</th></tr></thead>
+            <tbody>
+            {% for r in escuderias_recentes %}
+              <tr><td>{{ r.escuderia }}</td><td>{{ r.total_pontos or 0 }}</td></tr>
+            {% else %}
+              <tr><td colspan="2" class="text-muted text-center">Sem dados</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Pilotos — Pontos em {{ ano_recente }}</strong></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover mb-0">
+            <thead><tr><th>Piloto</th><th>Pontos</th></tr></thead>
+            <tbody>
+            {% for r in pilotos_recentes %}
+              <tr><td>{{ r.piloto }}</td><td>{{ r.total_pontos or 0 }}</td></tr>
+            {% else %}
+              <tr><td colspan="2" class="text-muted text-center">Sem dados</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ======================================================= ESCUDERIA ======================================================= #}
+{% elif session.tipo == 'Escuderia' %}
+
+<p class="text-muted small mb-4">
+  Dados calculados por funções armazenadas:
+  <code>fn_constructor_victories</code>, <code>fn_constructor_pilot_count</code>,
+  <code>fn_constructor_years</code>
+</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:2.5rem;font-weight:900;color:#e10600">{{ vitorias }}</div>
+      <div class="text-muted">Vitórias</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:2.5rem;font-weight:900;color:#0066cc">{{ qtd_pilotos }}</div>
+      <div class="text-muted">Pilotos Diferentes</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:1.6rem;font-weight:900;color:#00aa44">
+        {{ primeiro_ano }} — {{ ultimo_ano }}
+      </div>
+      <div class="text-muted">Primeiro / Último Ano</div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap">
+  <a href="{{ url_for('escuderia_buscar_piloto') }}" class="btn btn-f1">
+    <i class="bi bi-search"></i> Buscar Piloto por Sobrenome
+  </a>
+  <a href="{{ url_for('escuderia_importar_pilotos') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-upload"></i> Importar Pilotos por Arquivo
+  </a>
+  <a href="{{ url_for('relatorios') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-file-earmark-text"></i> Ver Relatórios
+  </a>
+</div>
+
+{# ======================================================= PILOTO ======================================================= #}
+{% else %}
+
+<p class="text-muted small mb-4">
+  Dados calculados por funções armazenadas:
+  <code>fn_driver_years</code>, <code>fn_driver_stats</code>
+</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-box">
+      <div class="text-muted small">Escuderia mais recente</div>
+      <div style="font-size:1.3rem;font-weight:700">{{ escuderia_piloto }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-box text-center">
+      <div style="font-size:1.6rem;font-weight:900;color:#00aa44">
+        {{ primeiro_ano }} — {{ ultimo_ano }}
+      </div>
+      <div class="text-muted">Período na F1</div>
+    </div>
+  </div>
+</div>
+
+{% if stats %}
+<div class="card">
+  <div class="card-header"><strong>Estatísticas por Ano / Circuito</strong></div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover mb-0">
+        <thead><tr>
+          <th>Ano</th><th>Circuito</th><th>Pontos</th><th>Vitórias</th><th>Corridas</th>
+        </tr></thead>
+        <tbody>
+        {% set current_year = namespace(val=None) %}
+        {% for r in stats %}
+          {% if r.ano != current_year.val %}
+            {% set current_year.val = r.ano %}
+            <tr style="background:#1a1a2e">
+              <td colspan="5"><strong style="color:#e10600">{{ r.ano }}</strong></td>
+            </tr>
+          {% endif %}
+          <tr>
+            <td></td>
+            <td>{{ r.circuito }}</td>
+            <td>{{ r.pontos }}</td>
+            <td>{{ r.vitorias }}</td>
+            <td>{{ r.total_corridas }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a href="{{ url_for('relatorios') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-file-earmark-text"></i> Ver Relatórios
+  </a>
+</div>
+
+{% endif %}
+{% endblock %}

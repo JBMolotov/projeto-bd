@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Relatórios{% endblock %}
+
+{% block content %}
+<h2 class="section-title"><i class="bi bi-file-earmark-text"></i> Relatórios Disponíveis</h2>
+
+{% if session.tipo == 'Admin' %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#e10600">Relatório 1</h5>
+        <p class="card-text text-muted">Quantidade de resultados por status (todos os registros).</p>
+        <a href="{{ url_for('relatorio1') }}" class="btn btn-f1">
+          <i class="bi bi-bar-chart"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#e10600">Relatório 2</h5>
+        <p class="card-text text-muted">
+          Aeroportos brasileiros a ≤ 100 km de uma cidade informada
+          (medium_airport / large_airport).
+        </p>
+        <a href="{{ url_for('relatorio2') }}" class="btn btn-f1">
+          <i class="bi bi-geo-alt"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#e10600">Relatório 3</h5>
+        <p class="card-text text-muted">
+          Escuderias com qtd. de pilotos + hierarquia de corridas
+          por circuito (GROUPING SETS).
+        </p>
+        <a href="{{ url_for('relatorio3') }}" class="btn btn-f1">
+          <i class="bi bi-diagram-3"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif session.tipo == 'Escuderia' %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#0066cc">Relatório 4</h5>
+        <p class="card-text text-muted">
+          Pilotos da escuderia e quantidade de vitórias (1ª posição) de cada um.
+        </p>
+        <a href="{{ url_for('relatorio4') }}" class="btn" style="background:#0066cc;color:#fff">
+          <i class="bi bi-trophy"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#0066cc">Relatório 5</h5>
+        <p class="card-text text-muted">
+          Quantidade de resultados por status, limitado ao escopo da escuderia.
+        </p>
+        <a href="{{ url_for('relatorio5') }}" class="btn" style="background:#0066cc;color:#fff">
+          <i class="bi bi-bar-chart"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% else %}{# Piloto #}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#00aa44">Relatório 6</h5>
+        <p class="card-text text-muted">
+          Pontos obtidos por ano de participação, com detalhes das corridas.
+        </p>
+        <a href="{{ url_for('relatorio6') }}" class="btn" style="background:#00aa44;color:#fff">
+          <i class="bi bi-graph-up"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#00aa44">Relatório 7</h5>
+        <p class="card-text text-muted">
+          Quantidade de resultados por status, limitado ao piloto logado.
+        </p>
+        <a href="{{ url_for('relatorio7') }}" class="btn" style="background:#00aa44;color:#fff">
+          <i class="bi bi-bar-chart"></i> Gerar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="mt-4">
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Voltar ao Dashboard
+  </a>
+</div>
+{% endblock %}

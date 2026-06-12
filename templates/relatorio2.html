@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Relatório 2 — Aeroportos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="section-title mb-0">
+    <i class="bi bi-geo-alt"></i> {{ titulo }}
+  </h2>
+  <a href="{{ url_for('relatorios') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Voltar
+  </a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="post" class="row g-2 align-items-end">
+      <div class="col-md-8">
+        <label class="form-label">Nome da Cidade Brasileira</label>
+        <input type="text" class="form-control" name="cidade"
+               value="{{ cidade_nome or '' }}"
+               placeholder="ex: Campinas, São Paulo, Brasília..."
+               required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-f1 w-100">
+          <i class="bi bi-search"></i> Buscar Aeroportos
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if rows is not none %}
+  {% if rows %}
+    <div class="card">
+      <div class="card-header">
+        Aeroportos a ≤ 100 km de cidades com nome "<strong>{{ cidade_nome }}</strong>"
+        — {{ rows | length }} resultado(s)
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Cidade Pesquisada</th>
+                <th>Código IATA</th>
+                <th>Nome do Aeroporto</th>
+                <th>Cidade do Aeroporto</th>
+                <th>Distância (km)</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+              <tr>
+                <td>{{ r.cidade_pesquisada }}</td>
+                <td><strong>{{ r.codigo_iata or '—' }}</strong></td>
+                <td>{{ r.nome_aeroporto }}</td>
+                <td>{{ r.cidade_aeroporto or '—' }}</td>
+                <td>{{ r.distancia_km }}</td>
+                <td>
+                  {% if r.tipo_aeroporto == 'large_airport' %}
+                    <span class="badge bg-danger">Grande</span>
+                  {% else %}
+                    <span class="badge bg-primary">Médio</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-warning">
+      Nenhum aeroporto médio ou grande encontrado a até 100 km de cidades
+      brasileiras com nome "<strong>{{ cidade_nome }}</strong>".
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

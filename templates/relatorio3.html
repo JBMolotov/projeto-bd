@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Relatório 3{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="section-title mb-0">
+    <i class="bi bi-diagram-3"></i> {{ titulo }}
+  </h2>
+  <a href="{{ url_for('relatorios') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Voltar
+  </a>
+</div>
+
+{# Parte A: Escuderias com quantidade de pilotos #}
+<div class="card mb-4">
+  <div class="card-header"><strong>Escuderias e Quantidade de Pilotos</strong>
+    <span class="text-muted ms-2 small">(via visão vw_escuderias_contagem_pilotos)</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover mb-0">
+        <thead><tr><th>Escuderia</th><th>Qtd. Pilotos</th></tr></thead>
+        <tbody>
+        {% for r in escuderias %}
+          <tr>
+            <td>{{ r.escuderia }}</td>
+            <td>{{ r.qtd_pilotos }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2" class="text-muted text-center">Sem dados</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{# Parte B: Hierarquia de corridas (GROUPING SETS) #}
+<div class="card">
+  <div class="card-header">
+    <strong>Hierarquia de Corridas por Circuito</strong>
+    <span class="text-muted ms-2 small">(SQL: GROUPING SETS — 3 níveis)</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Circuito</th><th>Corrida</th><th>Data</th>
+            <th>Qtd. Corridas</th>
+            <th>Mín. Voltas</th><th>Méd. Voltas</th><th>Máx. Voltas</th>
+            <th>Pilotos</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in hierarquia %}
+          {% if r.nivel == 3 %}
+            {# Nível 0: total geral #}
+            <tr style="background:#1a1a1a;font-weight:900;border-top:2px solid #e10600">
+              <td colspan="3" style="color:#e10600">
+                <i class="bi bi-globe"></i> TOTAL GERAL
+              </td>
+              <td style="color:#e10600">{{ r.qtd_corridas }}</td>
+              <td>{{ r.min_voltas or '—' }}</td>
+              <td>{{ r.media_voltas or '—' }}</td>
+              <td>{{ r.max_voltas or '—' }}</td>
+              <td>{{ r.qtd_pilotos }}</td>
+            </tr>
+          {% elif r.nivel == 1 %}
+            {# Nível 1: por circuito #}
+            <tr style="background:#1c2030;border-top:1px solid #334">
+              <td style="color:#66aaff"><strong>{{ r.circuito }}</strong></td>
+              <td colspan="2" class="text-muted small">Subtotal por circuito</td>
+              <td><strong>{{ r.qtd_corridas }}</strong></td>
+              <td>{{ r.min_voltas or '—' }}</td>
+              <td>{{ r.media_voltas or '—' }}</td>
+              <td>{{ r.max_voltas or '—' }}</td>
+              <td>—</td>
+            </tr>
+          {% else %}
+            {# Nível 2: corrida individual #}
+            <tr>
+              <td class="text-muted ps-4">└</td>
+              <td>{{ r.corrida }}</td>
+              <td>{{ r.data_corrida or '—' }}</td>
+              <td>1</td>
+              <td>—</td><td>—</td>
+              <td>{{ r.max_voltas or '—' }}</td>
+              <td>{{ r.qtd_pilotos }}</td>
+            </tr>
+          {% endif %}
+        {% else %}
+          <tr><td colspan="8" class="text-muted text-center">Sem dados</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
